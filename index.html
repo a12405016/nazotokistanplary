@@ -1371,7 +1371,13 @@
       if (id === n + 1) return go("quiz", { spot: id, pick: [] });  // つぎの謎：クイズを開く
       return go("locked", { spot: id });                         // 順番が先の謎：まだ開けない
     }
-    function afterReady() { if (pending) { const id = pending; pending = null; return openSpot(id); } go(defaultScreen()); }
+    function afterReady() {
+      // アンケート（A賞の希望）がまだの人は、どこから入っても先にアンケートを出す。
+      // QRから来た人は、アンケートに答えたあとで、その謎を開く（pending は残しておく）
+      if (st.sid && st.sv === null) return go("survey", { svpick: null });
+      if (pending) { const id = pending; pending = null; return openSpot(id); }
+      go(defaultScreen());
+    }
     function readHash() {
       if (location.hash === "#admin") return go("admin");
       const m = /^#q([1-5])$/.exec(location.hash); if (!m) return;
@@ -1405,7 +1411,8 @@
         const before = JSON.stringify([st.sv, st.stamps, st.prize]);
         applyState(r);
         if (!st.busy && JSON.stringify([st.sv, st.stamps, st.prize]) !== before && ["top", "rally", "complete", "locked", "survey"].includes(st.screen)) {
-          if (st.screen === "survey" && st.sv !== null) return go("top");
+          if (st.screen === "survey" && st.sv !== null) return afterReady();   // ほかの端末で答え済み：待っていた謎へ
+          if (st.sv === null && st.screen !== "survey") return go("survey", { svpick: null });   // サーバーにアンケートの記録がない：答えてもらう
           render();
         }
       } catch (err) {
