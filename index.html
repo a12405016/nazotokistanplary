@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>挑戦状 ― あなたにこの謎が解けるか｜東京造形大学 学生自治会</title>
-  <meta name="description" content="11月23日（月）〜27日（金）、東京造形大学の構内に5つの謎が隠されている。10号館食堂からスタート。全問答えた人には参加賞、抽選で豪華景品あり。主催：学生自治会">
+  <meta name="description" content="12月9日（水）〜14日（月）（平日4日間）、東京造形大学の構内に5つの謎が隠されている。好きな順番で解ける。参加賞あり、抽選で豪華景品あり。主催：学生自治会">
   <meta name="theme-color" content="#0a0a0b">
   <meta name="robots" content="noindex">
 
@@ -13,12 +13,12 @@
   <meta property="og:site_name" content="東京造形大学 学生自治会">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:title" content="挑戦状 ― あなたにこの謎が解けるか">
-  <meta property="og:description" content="11/23（月）〜27（金）、構内に隠された5つの謎を解け。10号館食堂からスタート。全問答えた人には参加賞、抽選で豪華景品も。">
+  <meta property="og:description" content="12/9（水）〜14（月）、構内に隠された5つの謎を解け。好きな順番で解ける。参加賞あり、抽選で豪華景品も。">
   <meta property="og:url" content="https://a12405016.github.io/nazotokistanplary/">
   <meta property="og:image" content="https://a12405016.github.io/nazotokistanplary/ogp.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="挑戦状。11月23日から27日まで、東京造形大学の構内で謎解き。学生自治会。">
+  <meta property="og:image:alt" content="挑戦状。12月9日から14日まで、東京造形大学の構内で謎解き。学生自治会。">
   <meta name="twitter:card" content="summary_large_image">
   <!-- Apps Script への最初の通信を少し速くする（接続の準備を先にしておく） -->
   <link rel="preconnect" href="https://script.google.com">
@@ -1015,13 +1015,14 @@
       busy: "混み合っています。少し待ってから、もう一度押してください。",
       invalid_sid: "学籍番号は、数字8桁で入力してください。",
       not_found: "この学籍番号の記録が見つかりませんでした。もう一度入力してください。",
-      locked: "謎は1から順番に解きます。",
+      locked: "この謎は、いま答えられません。お手数ですが、10号館地下1階の自治会室にお知らせください。",
       bad_password: "合言葉が違います。",
       admin_locked: "合言葉のまちがいが続いたので、10分ほどログインを止めています。",
-      before: "回答できるのは、11月23日（月）からです。",
+      before: "回答できるのは、12月9日（水）からです。",
       after: "イベントは終了しました。ご参加ありがとうございました。",
       full: "申し訳ありません。参加の受付人数に達しました。",
-      not_complete: "この人は、まだ5問答えていません。",
+      joined_before: "この学籍番号は、11月の「挑戦状」に参加済みです。今回は、はじめて参加する方が対象です。ご参加ありがとうございました。",
+      not_complete: "この人は、まだ参加賞の対象ではありません（A賞の景品を選んでいません）。",
       server: "サーバーでエラーが起きました。少し待ってから、もう一度お試しください。"
     };
     async function api(action, data) {
@@ -1048,7 +1049,10 @@
     function forget() { st.sid = ""; st.sv = null; st.stamps = {}; st.hint = ""; try { localStorage.removeItem(LS); } catch (e) { } }
 
     const count = () => Object.keys(st.stamps).length;
-    const hintTitle = (i) => i === 0 ? "謎1の場所" : "謎" + (i + 1) + "の場所のヒント";
+    /* 謎の場所のヒント（順不同になったので、5つとも最初から見せる） */
+    const HINTS = ["食堂の自治会掲示板の近く", "造形唯一コンビニの近く", "大学院棟通路のどこか", "デザイン棟2階のどこか", "学生自治会室の近く"];
+    /* 参加賞の受け取り方 */
+    const prizeInfo = () => `<dl class="info"><dt>配布場所</dt><dd>図書館下</dd><dt>日時</dt><dd>12月9日（水）〜12月14日（月）（平日4日間）<br>お昼休みと放課後に配布しています</dd></dl>`;
     const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const br = (s) => esc(s).replace(/\n/g, "<br>");
     const app = document.getElementById("app");
@@ -1069,21 +1073,22 @@
     <span class="qno">ENQUETE</span>
     <p class="q">${esc(SURVEY.q)}</p>
     <div class="choices">${SURVEY.c.map((t, i) => `<button class="choice" type="button" data-act="svpick" data-i="${i}" aria-pressed="${st.svpick === i}"><span class="k">${i + 1}</span><span>${esc(t)}</span></button>`).join("")}</div>
-    <p class="small">景品を決める参考にします。</p>
+    <p class="small">景品を決める参考にします。答えると、参加賞の受け取り方が表示されます。</p>
   </section>
   <button class="btn" data-act="svsubmit" ${st.svpick === null ? "disabled" : ""}>答えて、はじめる</button>`;
     }
     function topView() {
       return `
-  <img class="poster" src="poster.jpg" width="920" height="1293" alt="挑戦状のポスター。11月23日（月）から27日（金）まで。10号館食堂がスタート。東京造形や美術に関する謎が構内に5つ掲示されている。謎を探し出して、謎を解け。先着1000名様にプレゼント、抽選で豪華景品あり。あなたにこの謎が解けるか。学生自治会。">
+  <img class="poster" src="poster.jpg" width="920" height="1293" alt="挑戦状のポスター。12月9日（水）から14日（月）まで。10号館食堂がスタート。東京造形や美術に関する謎が構内に5つ掲示されている。謎を探し出して、謎を解け。先着1000名様にプレゼント、抽選で豪華景品あり。あなたにこの謎が解けるか。学生自治会。">
   <p class="notice">QRコードの読み込みエラーや不具合があった場合は、10号館地下1階の自治会室にお越しください。</p>
   <button class="btn" data-act="start">${count() > 0 ? "挑戦をつづける" : "挑戦をはじめる"}</button>
   <section class="card">
     <dl class="info">
-      <dt>開催日時</dt><dd>11月23日（月）〜27日（金）<br>9:00〜18:00</dd>
+      <dt>開催日時</dt><dd>12月9日（水）〜14日（月）（平日4日間）</dd>
       <dt>開催場所</dt><dd>10号館食堂からスタート</dd>
-      <dt>遊び方</dt><dd>東京造形や美術に関する謎が、構内に5つ掲示されています。謎は1から順番に解きます。1つ解くと、つぎの謎の場所のヒントが出ます。ヒントをもとに場所を探し、QRコードを読み取って答えてください。正解でも不正解でも、答えればスタンプがもらえます。</dd>
-      <dt>景品</dt><dd>謎を1問でも答えた人は、景品の抽選に応募できます。5問すべて答えた人には、参加賞を必ずお渡しします（期間中の9:00〜18:00、食堂地下の自治会室でお渡し）。抽選の景品は、イベント終了後にお渡しします。</dd>
+      <dt>遊び方</dt><dd>東京造形や美術に関する謎が、構内に5つ掲示されています。謎は好きな順番で解けます。5つの謎の場所のヒントをもとに場所を探し、QRコードを読み取って答えてください。正解でも不正解でも、答えればスタンプがもらえます。</dd>
+      <dt>参加賞</dt><dd>学籍番号を送って、A賞の景品を選ぶと、参加賞がもらえます。配布場所は図書館下です。お昼休みと放課後に配布しています（12月9日（水）〜12月14日（月）の平日4日間）。</dd>
+      <dt>景品</dt><dd>謎を1問でも答えた人は、景品の抽選に応募できます。抽選の景品は、イベント終了後にお渡しします。</dd>
     </dl>
     <p class="small">スタンプの記録は、最初に入力した学籍番号と結びついて残ります。ほかの端末でも、同じ学籍番号を入力すれば続きから遊べます。学籍番号は、抽選と景品のご案内・お渡しにだけ使います。</p>
   </section>
@@ -1098,37 +1103,37 @@
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${n}"><i style="width:${n * 20}%"></i></div>
     ${stampRow()}
   </section>
-  ${n === 5 ? `<button class="btn" data-act="complete">コンプリートの画面へ</button>` : `
+  ${n === 5 ? `<button class="btn" data-act="complete">コンプリートの画面へ</button>` : ""}
   <section class="card">
-    <span class="qno dark">NEXT ／ 謎${n + 1}</span>
-    <h2>${hintTitle(n)}</h2>
-    <p>${esc(st.hint)}</p>
-    <p class="small">場所を見つけたら、掲示されているQRコードを読み取ってください。</p>
-  </section>`}
-  <p class="small">抽選に応募済み：学籍番号 ${esc(st.sid)}。謎を1問でも答えた人が、抽選の対象になります。全問答えた人には、参加賞を必ずお渡しします。</p>
+    <span class="qno dark">HINT</span>
+    <h2>謎の場所のヒント</h2>
+    <p class="small">5つの謎は、好きな順番で解けます。ヒントをもとに場所を探し、掲示されているQRコードを読み取ってください。</p>
+  </section>
   <section style="display:flex;flex-direction:column;gap:8px">
     ${SPOTS.map(s => {
-        const d = !!st.stamps[s.id], now = s.id === n + 1;
+        const d = !!st.stamps[s.id];
         return `
-      <div class="spot ${d ? "done" : ""} ${now ? "now" : ""}">
-        <div class="no">${d || now ? s.id : "？"}</div>
-        <div><b>${d || now ? "謎 " + s.id : "まだ開かない謎"}</b><span class="s">${d ? "回答済み" : now ? (s.id === 1 ? "10号館食堂のQRコードを読み取ってください" : "ヒントをもとに、場所を探してください") : "謎" + (s.id - 1) + "を解くと、ヒントが出ます"}</span></div>
-        ${d ? `<button class="chip ok" style="border:0" data-act="arrive" data-id="${s.id}">解説</button>` : now ? `<span class="chip red">つぎ</span>` : `<span class="chip">ロック中</span>`}
+      <div class="spot ${d ? "done" : ""}">
+        <div class="no">${s.id}</div>
+        <div><b>謎 ${s.id}</b><span class="s">${esc(HINTS[s.id - 1])}</span></div>
+        ${d ? `<button class="chip ok" style="border:0" data-act="arrive" data-id="${s.id}">解説</button>` : `<span class="chip red">未回答</span>`}
       </div>`;
       }).join("")}
   </section>
+  <p class="small">抽選に応募済み：学籍番号 ${esc(st.sid)}。謎を1問でも答えた人が、抽選の対象になります。</p>
+  <button class="btn ghost" data-act="prizeview">参加賞の受け取り方</button>
   <button class="btn ghost" data-act="top">トップへ</button>`;
     }
-    function lockedView() {
-      const n = count();
+    /* 参加賞の詳細（A賞の景品を選んだ直後に出す） */
+    function prizeView() {
       return `
+  <section class="band"><span class="tag">PRIZE</span><h1>参加賞をゲット</h1><p>A賞の景品の回答、ありがとうございます。</p></section>
   <section class="card">
-    <span class="chip warn" style="align-self:flex-start">まだ開けません</span>
-    <h2>謎${st.spot}は、まだ解けません</h2>
-    <p>謎は1から順番に解きます。先に、謎${n + 1}を解いてください。</p>
-    <div class="expl hint"><h3>${hintTitle(n)}</h3>${esc(st.hint)}</div>
+    <h2>参加賞の受け取り方</h2>
+    ${prizeInfo()}
+    <p class="small">受け取るときは、学籍番号（${esc(st.sid)}）を運営に伝えてください。</p>
   </section>
-  <button class="btn" data-act="rally">もどる</button>`;
+  <button class="btn" data-act="afterprize">挑戦へ進む</button>`;
     }
     function quizView() {
       const s = SPOTS.find(x => x.id === st.spot);
@@ -1151,14 +1156,12 @@
       const s = SPOTS.find(x => x.id === st.spot);
       const rec = st.stamps[s.id] || {};
       const n = count();
-      const latest = s.id === n;   // いちばん新しく解いた謎のときだけ、つぎのヒントを出す
       return `
   <section class="card result">
     <div class="verdict ${rec.ok ? "ok" : "ng"}">${rec.ok ? "正解" : "不正解"}</div>
     <div class="big-stamp"><div><b>${s.id}</b><span>STAMP</span></div></div>
     <p><b>謎${s.id}のスタンプを獲得しました</b></p>
     <div class="expl"><h3>解説</h3>${br(rec.ex || "")}</div>
-    ${latest && n < 5 ? `<div class="expl hint"><h3>つぎの謎 ${n + 1} の場所のヒント</h3>${esc(st.hint)}</div>` : ""}
     <div style="width:100%">${stampRow()}</div>
     <p class="small">${n} / 5</p>
   </section>
@@ -1169,7 +1172,8 @@
   <section class="band"><span class="tag">COMPLETE</span><h1>全ての謎を解いた</h1><p>5つのスタンプがそろいました。</p></section>
   <section class="card">
     <h2>参加賞</h2>
-    ${st.prize === "done" ? `<div class="notice">参加賞は受け取り済みです${st.prizeAt ? "（" + esc(st.prizeAt) + "）" : ""}。</div>` : `<p>5問すべて答えた人には、参加賞を必ずお渡しします。参加賞は、イベント期間中（11月23日〜27日の9:00〜18:00）に、食堂地下の自治会室でお渡しします。この画面と学籍番号を見せてください。</p>`}
+    ${st.prize === "done" ? `<div class="notice">参加賞は受け取り済みです${st.prizeAt ? "（" + esc(st.prizeAt) + "）" : ""}。</div>` : `<p>参加賞は、図書館下で配布しています。学籍番号を運営に伝えてください。</p>`}
+    ${prizeInfo()}
   </section>
   <section class="card">
     <h2>抽選への応募</h2>
@@ -1183,7 +1187,7 @@
       return `
   <section class="band"><span class="tag">ENTRY</span><h1>抽選に応募する</h1></section>
   <section class="card">
-    <p>はじめに、学籍番号を入力してください。謎を1問でも答えた人は、景品の抽選の対象になります。5問すべて答えた人には、参加賞を必ずお渡しします。</p>
+    <p>はじめに、学籍番号を入力してください。学籍番号を送って、A賞の景品を選ぶと、参加賞がもらえます。謎を1問でも答えた人は、景品の抽選の対象になります。</p>
     <form id="applyform" novalidate>
       <div style="display:flex;flex-direction:column;gap:14px">
         <label class="f" for="stu">学籍番号（必須・数字8桁）<input class="sid" aria-required="true" id="stu" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="00000000" value="${esc(st.stu)}"></label>
@@ -1218,13 +1222,13 @@
       let r = adRows();
       if (adSt.filter === "elig") r = r.filter(p => p.elig);
       if (adSt.filter === "done") r = r.filter(p => p.total === AD_N);
-      if (adSt.filter === "unex") r = r.filter(p => p.total === AD_N && p.prize !== "done");
+      if (adSt.filter === "unex") r = r.filter(p => typeof p.sv === "number" && p.prize !== "done");
       if (adSt.q) r = r.filter(p => (p.id + " " + (p.sid || "")).toLowerCase().includes(adSt.q.toLowerCase()));
       return r;
     }
     function adCsv() {
       const head = ["participant_id", ...Array.from({ length: AD_N }, (_, i) => "spot" + (i + 1)), "total", "student_id", "lottery_eligible", "survey_choice", "participation_prize"];
-      const body = adFiltered().map(p => [p.id, ...p.ok.map(v => v === null ? "" : v ? "正解" : "不正解"), p.total, p.sid || "", p.elig ? "yes" : "no", p.sv === null || p.sv === undefined ? "" : p.sv + 1, p.total === AD_N ? (p.prize === "done" ? "渡し済み" : "未交換") : "対象外"]);
+      const body = adFiltered().map(p => [p.id, ...p.ok.map(v => v === null ? "" : v ? "正解" : "不正解"), p.total, p.sid || "", p.elig ? "yes" : "no", p.sv === null || p.sv === undefined ? "" : p.sv + 1, typeof p.sv === "number" ? (p.prize === "done" ? "渡し済み" : "未交換") : "対象外"]);
       return [head, ...body].map(r => r.join(",")).join("\n");
     }
     function adLoginView() {
@@ -1242,7 +1246,7 @@
     }
     function adDashView() {
       const all = adRows();
-      const total = all.length, elig = all.filter(p => p.elig).length, comp = all.filter(p => p.total === AD_N).length, done = all.filter(p => p.total === AD_N && p.prize === "done").length;
+      const total = all.length, elig = all.filter(p => p.elig).length, comp = all.filter(p => typeof p.sv === "number").length, done = all.filter(p => typeof p.sv === "number" && p.prize === "done").length;
       const svN = all.filter(p => typeof p.sv === "number").length;
       const list = adFiltered();
       return `
@@ -1251,7 +1255,7 @@
   <div class="stats">
     <div class="stat"><b>${total}</b><span>参加者（学籍番号を入力）</span></div>
     <div class="stat"><b>${elig}</b><span>抽選の対象（1問以上）</span></div>
-    <div class="stat"><b>${comp}</b><span>5つ達成（参加賞の対象）</span></div>
+    <div class="stat"><b>${comp}</b><span>参加賞の対象（A賞の景品を選んだ人）</span></div>
     <div class="stat"><b>${done}</b><span>参加賞 渡し済み</span></div>
     <div class="stat"><b>${comp - done}</b><span>参加賞 未交換</span></div>
   </div>
@@ -1281,7 +1285,7 @@
   <div class="tablebox"><table>
     <thead><tr><th>参加者番号</th>${Array.from({ length: AD_N }, (_, i) => `<th>謎${i + 1}</th>`).join("")}<th>合計</th><th>応募</th><th>学籍番号</th><th>アンケート</th><th>参加賞</th><th></th></tr></thead>
     <tbody>${list.length ? list.map(p => {
-        const comp = p.total === AD_N, ex = p.prize === "done";
+        const comp = typeof p.sv === "number", ex = p.prize === "done";
         return `<tr>
         <td class="id">${esc(p.id)}</td>
         ${p.ok.map(v => `<td><span class="dot ${v !== null ? "on" : ""}" title="${v === null ? "未回答" : v ? "正解" : "不正解"}" aria-label="${v === null ? "未回答" : v ? "正解" : "不正解"}"></span></td>`).join("")}
@@ -1294,7 +1298,7 @@
       </tr>`;
       }).join("") : `<tr><td colspan="12" class="small">該当する参加者がいません</td></tr>`}</tbody>
   </table></div>
-  <p class="small">謎の列の丸にカーソルを合わせると正解・不正解が出ます。5つ達成した人に参加賞を渡したら「交換済みにする」を押してください。サーバー側でも渡し済みかを確かめるので、別の端末から同時に押しても二重配布になりません。</p>
+  <p class="small">謎の列の丸にカーソルを合わせると正解・不正解が出ます。A賞の景品を選んだ人に参加賞を渡したら「交換済みにする」を押してください。サーバー側でも渡し済みかを確かめるので、別の端末から同時に押しても二重配布になりません。</p>
   ${adSt.csv ? `<div class="card"><h2>CSV（表示中の絞り込み結果）</h2><textarea id="adcsvta" readonly aria-label="CSV">${esc(adCsv())}</textarea><button class="xbtn" type="button" data-act="ad_copycsv" style="align-self:flex-start">コピーする</button><p class="small" id="adcsvmsg" role="status"></p></div>` : ""}`;
     }
     function adminView() { return adSt.loggedIn ? adDashView() : adLoginView(); }
@@ -1338,7 +1342,7 @@
 
     /* ---- 描画とイベント ---- */
     function render() {
-      const views = { loading: loadingView, survey: surveyView, top: topView, rally: rallyView, locked: lockedView, quiz: quizView, result: resultView, complete: completeView, apply: applyView, confirm: confirmView, admin: adminView };
+      const views = { loading: loadingView, survey: surveyView, prize: prizeView, top: topView, rally: rallyView, quiz: quizView, result: resultView, complete: completeView, apply: applyView, confirm: confirmView, admin: adminView };
       app.innerHTML = (st.msg ? `<p class="notice" role="alert">${esc(st.msg)}</p>` : "") + views[st.screen]();
       app.className = "wrap" + (st.screen === "admin" && adSt.loggedIn ? " wide" : "");
       if (st.busy) {
@@ -1368,8 +1372,7 @@
     function openSpot(id) {
       const n = count();
       if (st.stamps[id]) return go("result", { spot: id });       // 回答済み：結果を再表示（再回答は不可）
-      if (id === n + 1) return go("quiz", { spot: id, pick: [] });  // つぎの謎：クイズを開く
-      return go("locked", { spot: id });                         // 順番が先の謎：まだ開けない
+      return go("quiz", { spot: id, pick: [] });                  // 順不同：どの謎でも、すぐ開く
     }
     function afterReady() {
       // アンケート（A賞の希望）がまだの人は、どこから入っても先にアンケートを出す。
@@ -1431,18 +1434,18 @@
       if (a === "svpick") { st.svpick = +t.dataset.i; return render(); }
       if (a === "svsubmit") {
         if (st.svpick === null) return;
-        // アンケートは待たずに先へ進み、送信は裏で行う（失敗したら2回までやり直す）
+        // アンケート（A賞の景品）は参加賞の条件なので、サーバーに記録されたのを確かめてから参加賞の画面を出す
         const choice = st.svpick;
-        st.sv = choice; save(); afterReady();
-        (async () => {
-          for (let i = 0; i < 3; i++) {
-            try { const r = await api("survey", { sid: st.sid, choice }); if (!st.busy) { applyState(r); } return; }
-            catch (err) { if (err.code === "not_found") { forget(); return go("apply", { msg: ERR.not_found }); } await new Promise(ok => setTimeout(ok, 1500)); }
+        return busy(async () => {
+          try { applyState(await api("survey", { sid: st.sid, choice })); st.busy = false; go("prize"); }
+          catch (err) {
+            if (err.code === "not_found") { forget(); st.busy = false; return go("apply", { msg: ERR.not_found }); }
+            st.msg = errMsg(err);   // 送れなかった：アンケートの画面のまま、もう一度押してもらう
           }
-          st.sv = null; save();   // 送れなかった：次に開いたとき、もう一度アンケートを出す
-        })();
-        return;
+        });
       }
+      if (a === "afterprize") return afterReady();
+      if (a === "prizeview") return go("prize");
       if (a === "start" || a === "rally") return go("rally");
       if (a === "top") return go("top");
       if (a === "complete") return go("complete");
@@ -1470,7 +1473,6 @@
         return busy(async () => {
           try { applyState(await api("answer", { sid: st.sid, spot, pick: st.pick })); st.busy = false; go("result", { spot }); }   // 回答済みだった場合も、サーバーの記録で結果を出す
           catch (err) {
-            if (err.code === "locked" && err.res) { applyState(err.res); st.busy = false; return go("locked", { spot }); }
             if (err.code === "not_found") { forget(); st.busy = false; return go("apply", { msg: ERR.not_found }); }
             st.msg = errMsg(err);
           }
