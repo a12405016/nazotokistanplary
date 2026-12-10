@@ -1079,7 +1079,7 @@
     }
     function topView() {
       return `
-  <img class="poster" src="poster.jpg" width="920" height="1293" alt="挑戦状のポスター。12月9日（水）から14日（月）まで。10号館食堂がスタート。東京造形や美術に関する謎が構内に5つ掲示されている。謎を探し出して、謎を解け。先着1000名様にプレゼント、抽選で豪華景品あり。あなたにこの謎が解けるか。学生自治会。">
+  <img class="poster" src="poster.webp" srcset="poster-920.webp 920w, poster.webp 1380w" sizes="(max-width: 500px) 100vw, 460px" width="920" height="1294" fetchpriority="high" decoding="async" alt="挑戦状のポスター。12月9日（水）から14日（月）まで。10号館食堂スタート。東京造形や美術に関する謎が構内に5つ掲示されている。謎を探し出して、謎を解け。先着1000名様に参加賞プレゼント。参加者は豪華景品が当たるチャンス。学生自治会。">
   <p class="notice">QRコードの読み込みエラーや不具合があった場合は、10号館地下1階の自治会室にお越しください。</p>
   <button class="btn" data-act="start">${count() > 0 ? "挑戦をつづける" : "挑戦をはじめる"}</button>
   <section class="card">
