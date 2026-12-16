@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style>
-<title>挑戦状 抽選ルーレット</title>
+<title>挑戦状 抽選結果の確認</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Cormorant+Garamond:wght@500;600&display=swap">
 <style>
-/* Layout: 1カラム。黒い地に赤い明朝の見出し（挑戦状のポスターと同じ）。中央に、カラフルなルーレットだけを置いて目立たせる */
+/* Layout: 1カラム。黒い地に赤い明朝の見出し（挑戦状のポスターと同じ）。学籍番号を入れると、その場で結果を出す */
 :root {
   --bg: #0a0a0b;
   --surface: #131315;
@@ -58,14 +58,6 @@ input[type=text] { font-family: var(--font-num); font-weight: 600; font-size: 28
 .btn:disabled { background: var(--raised); color: var(--muted); cursor: default; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--muted); font-size: 15px; letter-spacing: .06em; font-weight: 700; }
 
-/* ルーレット */
-.stage { background: #fff; border: 1px solid var(--line); padding: 8px 8px 12px; }
-.stage svg { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; }
-#wheel { transform-origin: 200px 205px; transform-box: view-box; transition: transform 6s cubic-bezier(.1,.55,.12,1); }
-.seg-label { font-family: var(--font-display); font-weight: 800; font-size: 25px; letter-spacing: .04em; }
-#pointer.kick { animation: kick .22s ease-out 1; transform-origin: 200px 24px; transform-box: view-box; }
-@keyframes kick { 0% { transform: rotate(0); } 40% { transform: rotate(-9deg); } 100% { transform: rotate(0); } }
-
 /* 結果 */
 .result { align-items: center; text-align: center; border-color: var(--gold); gap: 10px; }
 .result.lose { border-color: var(--line); }
@@ -74,6 +66,21 @@ input[type=text] { font-family: var(--font-num); font-weight: 600; font-size: 28
 .result .congrats { font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: .1em; }
 .result .prize { font-family: var(--font-display); font-weight: 800; font-size: 22px; background: var(--raised); border: 1px solid var(--line); padding: 8px 16px; width: 100%; }
 .result .sid { font-family: var(--font-num); font-weight: 600; letter-spacing: .18em; color: var(--muted); font-size: 16px; }
+/* 結果が出るときの動き（結果はもう決まっているので、待たせる演出はしない） */
+.result.show { animation: res-in .45s ease-out both; }
+.result.show .rank { animation: rank-in .55s cubic-bezier(.2,1.5,.4,1) .12s both; }
+.result.show:not(.lose) .rank {   /* 当選のときだけ、金の光が1回走る */
+  background: linear-gradient(110deg, var(--gold) 0 44%, #fff4c9 50%, var(--gold) 56% 100%) 100% 0 / 300% 100% no-repeat;   /* 幅を3倍にして、いつも字全体をおおう */
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: rank-in .55s cubic-bezier(.2,1.5,.4,1) .12s both, shine 1.1s ease-in-out .6s both;
+}
+.result.show .prize { animation: res-in .4s ease-out .3s both; }
+@keyframes res-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rank-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .result.show, .result.show .rank, .result.show:not(.lose) .rank, .result.show .prize { animation: none; }
+}
 .notice { background: var(--raised); border-left: 3px solid var(--red); padding: 10px 12px; text-align: left; width: 100%; font-size: 14px; }
 
 .prizes { border-collapse: collapse; width: 100%; font-size: 14px; }
@@ -86,17 +93,13 @@ input[type=text] { font-family: var(--font-num); font-weight: 600; font-size: 28
 .footer { text-align: center; color: var(--muted); font-size: 12px; letter-spacing: .3em; }
 [hidden] { display: none !important; }
 
-@media (prefers-reduced-motion: reduce) {
-  #wheel { transition-duration: .6s; }
-  #pointer.kick { animation: none; }
-}
 </style>
 
 <main class="wrap">
   <header class="band">
     <span class="tag">LOTTERY</span>
-    <h1>挑戦状 <em>抽選ルーレット</em></h1>
-    <p>学籍番号を入れて、ルーレットを回すと、抽選の結果がわかります。</p>
+    <h1>挑戦状 <em>抽選結果の確認</em></h1>
+    <p>抽選は12月14日（月）に行いました。学籍番号を入れると、結果を確認できます。</p>
   </header>
 
   <!-- 1. 学籍番号 -->
@@ -107,32 +110,9 @@ input[type=text] { font-family: var(--font-num); font-weight: 600; font-size: 28
         <input id="sid" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="00000000">
       </label>
       <p class="err" id="err" role="alert"></p>
-      <button class="btn" type="submit">ルーレットへ</button>
+      <button class="btn" type="submit">結果を見る</button>
     </form>
     <p class="small">「挑戦状」で入力した学籍番号を入れてください。</p>
-  </section>
-
-  <!-- 2. ルーレット -->
-  <section id="s-wheel" hidden>
-    <div class="card" style="gap:14px">
-      <div class="small" style="text-align:center">学籍番号 <b id="sid-view" style="font-family:var(--font-num);letter-spacing:.15em;font-size:16px;color:var(--ink)"></b></div>
-      <div class="stage">
-        <svg viewBox="0 0 400 470" role="img" aria-label="A賞からD賞と、はずれに分かれたルーレット">
-          <!-- 台 -->
-          <polygon points="128,330 272,330 300,420 100,420" fill="#d2a373"/>
-          <rect x="82" y="410" width="236" height="34" rx="17" fill="#e4b07d"/>
-          <!-- 盤 -->
-          <g id="wheel"></g>
-          <!-- 中心 -->
-          <circle cx="200" cy="205" r="21" fill="#fff"/>
-          <circle cx="200" cy="205" r="12" fill="#e0e0e0"/>
-          <!-- 矢印 -->
-          <g id="pointer"><polygon points="176,14 224,14 200,60" fill="#ff0000" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g>
-        </svg>
-      </div>
-      <button class="btn" id="spin" type="button">ルーレットを回す</button>
-      <p class="small" id="spin-note" style="text-align:center">ボタンを押すと、ルーレットが回ります。</p>
-    </div>
   </section>
 
   <!-- 3. 結果 -->
@@ -147,8 +127,6 @@ input[type=text] { font-family: var(--font-num); font-weight: 600; font-size: 28
 </main>
 
 <script>
-/* ===== 抽選結果（シート「抽選結果」2026-12-16 時点・369人） =====
-   学籍番号は載せず、PBKDF2で変換した値と賞だけを持つ。A賞は「A|選んだ景品」（未選択は「A|」）。*/
 const LOT = { salt: "973fd73e7f8845b6", iter: 150000, table: {"3493feaef9222d9a13e9cc93119d99db":"A|たこ焼き機&ホットプレート","10ce6a27ebb10eadadf211acebff3de6":"A|イヤホン","e084ba17e55f8146e60d72b4e43d16ed":"A|電気ヒーター","c9c42f9d0ede69359132cfdf302d6dc1":"A|電気ヒーター","45934590e5262d2d98cd35dbe1af4ca0":"A|5000円ギフトカード","3dc7c1803a82393291b19053d93d8693":"A|5000円ギフトカード","6d14390f7e47fac8d291f1a5e891ffe2":"A|5000円ギフトカード","e865b74243f00b6f4f3e3475aa2cf55d":"A|","56ab631c222c1b4ee140201ac8cb2e42":"A|","5eb35756f28441b41ca9a29bf6cd974f":"A|","6217fdeb2f6cb12cc2e11a0e249228cb":"B","39bbccdea54d2961568e8e9222d477cf":"B","1709bfcf1dd65fd629c549fcf22ea9dd":"B","5f3122b9ff8c66ab244ac7bf16b247ac":"B","9c716c7df92e6d6e49fcfb6412658b49":"B","1894b60f86e4823c257064965dc38213":"B","f030f8aa16f77e52b345a82b0f792f45":"B","069c4a046c60d71ed9f8f8b3269b1eea":"B","8279734ddb6b14470c90edd150b83970":"B","da75b1d5bcd49f764cba535b53803e81":"B","d5fc42c72b1c9252e41b0836e87e6094":"B","5df2fcd70a653135be73ac07f13199b0":"B","48bc8054c2381f3b265205e87503a7bb":"B","996b46f52fe2bdafc4e454c1110e5e61":"B","7bdf1edf8c771733d50213c77dfd724d":"B","7d6183dc6a879e27c258e890c2e462e0":"B","37d491e9b241fd310217cac2442baabd":"B","bee5c03425d7cced15a60387cebba003":"B","6debdb40ce2a372b416c5b70ba46ab16":"B","55c61bdb0fd531c3dcc109672319be86":"B","31b42180444ccefcb26c25b75041fd14":"C","6bcb734b0c3823fd9484eca6766155f6":"C","0a2c68bce26e606757dfad23dbccf752":"C","8fd59ad08ea7117c53c73a672e66abb7":"C","1c542caee0bc31c67f3080e485896ebe":"C","2f94c20dab1097d5e08b1bff78d70c79":"C","9e41c0d60615973d27181467e16e05f2":"C","144221a6c9387389bd5648a1d0fb079d":"C","bfb58eb0c7b09ed87fb73e8c94b14e24":"C","16069d8d0a9776ef1b35a8a52b3b77e9":"C","69ec8bca0f471d70e7e51ff1136daebe":"C","a6a05ddc8187b830b38beb24aa17a9c9":"C","49294df5ad44b446199c9d0815bb8db2":"C","86ae69a35bf9fc0bcb5e3898150b676b":"C","9eb025d4407f021f09bf304e601809a7":"C","5b1adf36f4a8a393e24683a1a6b4757e":"C","2487e8b2341583f0506bee704007ea54":"C","8b8d23865a8af57abe99144cbb7a8d95":"C","f4620cf80ebab7f1d88e4cca18e28b37":"C","ba63ea1f3e8e18689616b2eef921e36e":"C","e02021a2cb81cdf19ac8af77b7edbd8f":"C","e52fe5f670b8bdd04b98f83dc7b6cd57":"C","e658e44b386f9ae25c5591c4ff29a83b":"C","0cf35531eb273e2146d78d2c06687eec":"C","06aa7a4336d723f5c631b7f379fd73d9":"C","26310428eb9ab3ab2f0eec2ebcbda144":"D","313ad8b99004b400733dedb3f73383a0":"D","23ff17fd1daccf22900ac170aceefd64":"D","c452a1a422599b7d44226f03c6fc4893":"D","9fd1f74a9823ef0615fcc12392cc5f57":"D","78872d451a363ff2ce0c8817b53ef5e0":"D","85202b2eb862492670f5d31950437a54":"D","aafec40e42ca4d98a0a2df07e27b9816":"D","13c853ee3488cb1bb23f21bb87417091":"D","f61f58b44e6b2d0170c367c1219adf01":"D","a31b9fabcbebadf2e531fbf337dad812":"D","c1cd9fa0058af13a919adb2fa3caad08":"D","780b8656e3dbafa1f67592141f891bf7":"D","c58721f6d1225aa5d85198bfbbe84ccc":"D","1b7ddf92f5a1e69291174ee4b1113767":"D","cf4073c80cdc9c574cd7c99af72a278c":"D","5c55e537d1c78d493a7707f969c692eb":"D","d0bdf9660da56de0636c102690536338":"D","44129f33d48ce16f43a4ee0e955f5dd2":"D","6bd085d98de6fe7e03c4998e44a1c894":"D","eacdabc1f65e05450cdd0469098d0659":"D","8fa8aff0560f7cfc2f43adf2778155be":"D","7d0ee10a64d27c11f49f08a3480137fd":"D","06aef8b49670709fdcdb8a51e080b9f8":"D","8bfa620004c86b7165bfc17dd5565d8d":"D","a89cba4c43438a4d808642a8a45c41ae":"D","96ed55c2154b135f85f9ac986367c150":"D","4a17959d47d91bb9ccd01296159af93e":"D","8ee2b825864828482dfdf2002be38de8":"D","52d39754e06a098d8363eb7229eb145c":"D","7b44fd35c84ef857be674dca819744f2":"D","747496a86b29ff65a72543d093585b51":"D","231eb019b837f94b6e286fad3e470862":"D","2a0ad95952f58d37932b70919fa7f3e0":"D","dbdef78d0befbf854cc51afd6b3e5d07":"D","cbabe0326d7bf7d582aa61dad5d028cd":"D","e16d090a657afb72fc80f2e617a174ca":"D","5f69afced594b9ec99f765c4bb5b970e":"D","d21cd711a059927ca3b1360c27bb1729":"D","7b088caa15fd042fcfba0bf41736ef23":"D","167abb3bc8f86dbf7f6ad2ca7b44bfd8":"D","2eeaf61ffe404fb603bd482fad54d9ea":"D","311bfd159de2d32aaed6b7a8bb9d1405":"D","0cdaea779c35dbcb2f1f98593e47d027":"D","fa314330941e41fc4dd205eeb27a28a6":"D","92320cc34e6dddba967dd277ab0748b8":"D","6e4829feda8c502585f9858d2285817a":"D","3687885787a9377f9873a81d68423135":"D","1c18d8cf03473f578e184a95bb895380":"D","ddae681dc59adfd506451f20ccf169eb":"D","6952e3fda696535cde742e7cb6bb6a84":"D","cfcb5e61bd304dba0624a798e3153628":"D","f6fb1f9e308561c1b4355471243cdd10":"D","192fa21038be0b8016a35fdbdb03e2df":"D","f3b9c1e62627a2858c878240d49d7f09":"D","76b8397b3abdb67d18b5d852f91d1dbc":"D","6c8deb8d99276045423e25e621ebf335":"D","62062f636dea8d451295af9b9621438b":"D","15a428f6586547dab99308a8182aab49":"D","434c6844e6214de9237b086efe1e277c":"D","5fa9ddfbd68295e6296cf463decbb00e":"D","e09245c610f71931dc4dadf5f8763643":"D","2b765c55f85323b65280740902aa5b9b":"D","d92594d7c35a9bd5ceec16f56f7c4494":"D","a5e449091a5d964dd3c4e29945c9ec20":"D","65e31bf248d16b687b69a37a1828c5b7":"D","20b8badd4b8efc64e3dbf78ab6d71237":"D","e0c7ec2d5ed92dd60955b6a508238882":"D","a2c4830e88d4a3f09f95c5ceb5b74ef3":"D","543d2ec0f30f3e87876e147a19567956":"D","3bc3be0e2900bcd8e9437fb095345390":"D","111dddf975807c544166f14d28479738":"D","914eab3b5f3a2c09588d53de62c88ceb":"D","6ab8bd7ea99745b863b43679b746e99e":"D","d2d4b77418d61a46e7c3c9ee6d768bfc":"D","a3c20abf4a8040e52c0ff21e82f004bc":"D","6ccdf11462155e741f0e71045bb98960":"D","013c2b00c0023c3a5b5e2ac18204c8a1":"D","25d57d0c6a8f8e26482e24082a5790ba":"D","841a886b272dbfc0eb2e3956790543ee":"D","a9ff5b61f793d150f2075b1962a6d639":"D","370152767dcc5d39a2d3483a2f503772":"D","fa10bbdbf4415751dcc1e2c5eb51d4e0":"D","e93e88258011646f81bf2efe72a5477e":"D","66ce6c4c34efdb7b518e972ce0200647":"D","41036bc42c6c87f6adae4874d4c97f91":"D","6fd148c27826a556bcef46098d82f842":"D","ddc68112c2db20ca35e74e6df3d9abac":"D","abec94f7cfcfca03635ed509d54b809e":"D","1ab05f5e8eef044727a7969d9b1d7a7b":"D","f2b123e97e92e206b1c67613ea0c6e86":"D","6d8b7487eefc1d003d8f8cd1de46c0ce":"D","e910914415d6620f34397d426e84d4a2":"D","fbfefe1db84ab0d12d9968d69a3d0865":"D","beebd899d0bcdfd78c0b9fa4a2fa90b4":"D","e31c929d7c1fd77c1938a61d1560cc61":"D","49a5fc046d5df39bf95ffedba4421a0f":"D","0d016a4c6d7aca2d794ef96cc832cfbe":"D","ed71b4c2013f62aa55f19f12ed41b387":"D","4cfb8c5eeca92041b19a861431723310":"D","1def8d983ecc56c7d7655bd78b1f864c":"X","3f01c7b4cf95bd078d37e6e3550c827e":"X","9d7199b0a1c1f31c992e019e547b05ed":"X","72c9bf40773bcce3d42f430b889857f7":"X","d0f55e4462551d10a897ebcc9a9c9455":"X","7bd6ff3f2c16f323d6ecfc108a25e349":"X","643e805b9489c202d0106a732bdfbb21":"X","b6021e516057fb673fecc57bed34880c":"X","a98617ad85ff94594de27281efbc4eed":"X","ac8b26717d640eaeec3b1878128c4bc6":"X","9ec950fa65b5e8a59825597f8a009270":"X","5050e6f72cd2f4100a4b4914e8744a7f":"X","63dc9142805b9a6063d0f72a2dd9f78f":"X","9f92b5ad286716926a70dcddaca4a4cc":"X","ea15fc7da62a1c8d8be0ddeecd473e8b":"X","4e864b49b6572a1aacc62722bc09e1d4":"X","a0985cb66be483b0df950296973b103a":"X","4142a8d444758110c961371f3dba0e48":"X","35a03d9a371e21937185e12494434df7":"X","1ee29504b7e0530c3cf3d2ae784d722f":"X","1a3b457c14354f4128ff57e51c863783":"X","69c19269548525a894d6bf0cbb84ace0":"X","66ebc8039488c41a5fb3d7a689c8c6f6":"X","28eaaa01090b7f5fdc5b2acdb6849bfd":"X","39b86fb772fb128003d9c3bcf1d55207":"X","3f72200486e73b6bf4244ce73215e67e":"X","057872d5b7badfb88ccde0549f344606":"X","dbecf3626522b4a5a31e6b44ef42b785":"X","7c75f887a52e42c31d95430718e63f2c":"X","113ed5fcda3da8449529c60385315357":"X","416fabc2926dfb123896e24682289620":"X","f06f0dc6bfa7efb4ea4159b8153e342e":"X","b69a6043232cd702e050f2c52ba164f1":"X","75cbb8ff34169c082af8ccc6c748ef89":"X","e998b5fda5916e231d6587cd372fa97a":"X","67e34d1d06f6d33a4ec3d0d9c272b745":"X","cb763debeef488d121927fa9f3210047":"X","d164726e54f25b724d3e7e2d5e385be4":"X","f0e8ebc27aa4247bd8b67b89238d9a3b":"X","9054aa7c929ea51c8e05ddda7ac5c818":"X","8d11b809e225b4a6da001483def188cf":"X","286d8445a491f0eb9b1c87003195d071":"X","ccf8d1b982c8fe0fa02feb8ca169cf0b":"X","b7c41df697abaf9adea6337c2f790c85":"X","531cd28f66e8499aeb2c48d0027f70e8":"X","30206be03455cf1a341acf8c62f437e1":"X","782ebcf87abb6c2fcc177ceff8c62fb1":"X","5ac0c739a227296332b15f3c3b15a0e2":"X","78633197b100a5c7ea36cfaf8e8f2315":"X","e1ea063940777cffd0bda967630500ed":"X","7be72307e744574be1fb5ef52aab4247":"X","2ce217de05f55b4c4696701eb0f01a93":"X","c3f11eaafe2ccd6dea957bcb48986194":"X","1aca62c078ff69435e2f09cf9cdc3909":"X","48262af81feb22698a415a8be20c5995":"X","725cb90135ed9eda8e75d4dd923ec3f3":"X","4c6b54cbe7161c24adb18cc37058449e":"X","ab8e99368e89a2b68f713f08bdcf51e0":"X","1f927d209f55e9ee53686aa14e8b6117":"X","81a1e56e78c42494a084942985ca0642":"X","b74de2abebce90962a8a65947f26cc75":"X","6e470bc3348a6455ad13a0883dd54181":"X","25f1e3f1deb9f1d36aca379b76e1a68f":"X","c17759d442059a3bd30cb5f0c8c16e76":"X","2a11e4076a3f872de54037b2078d60f6":"X","d5d17a1ea4aa095d1c9dd534db0d240c":"X","f65e48c320da84c6be5a96c8ae6f5cc2":"X","6efe3bbbf06a8cf17f35094a21f20b36":"X","9462c0d44c947c0954ead373aca1ccfa":"X","55b782f1a1f853640c2f63eec07c04f8":"X","d94e6102c50dec9f16ab2a14f5a22361":"X","724888cf1eef09ac90baf1296541c0e7":"X","239e4c70604618eb39c4419d96974aa1":"X","a46820982056dd0e1c12768c0d946b4e":"X","7afc285837d6a212a76453d9a7df30c2":"X","64136267475e87025ad6908f402743f3":"X","1dab125140902b0127faf62a1c68b7b1":"X","d29d110212878ca56b33416c7c1afc8f":"X","3abb38315ac1f0e72ec2d5bd7e44d256":"X","509f46ff5a199c804c4879a402a9da45":"X","57ec9d43209e31a83a36d8f88de8b287":"X","37ff61f48555024b6999292b35d5b93b":"X","75dfaedd828a006b1f60018a2ff6e8c5":"X","e5a8dc387943689fb9e8d1d7fd46f9a2":"X","20fb4b9f25efcf5352ad3aa5f4462adc":"X","62166b2fa08be992a946645b98ac0937":"X","17c929203eb7862b7f78bdd1dadcf262":"X","908183677596d2fd804a26a1557c3f26":"X","b6e61dc823fbb36305698291baf81f82":"X","47a1b20b1e6c8cef734fea7a2be161ed":"X","ca3a507ff81fd6d88f154e359df891c2":"X","b25c206a92918f545423df5e589eccfa":"X","5d341da49cdedfa488e063235d3835b3":"X","33aa18d271e8e9963d2edb82134cf226":"X","603bb3eda6745067bb236645ddf6df43":"X","bab5237abf6d8daebe8db4bd91e0e4af":"X","cdeb51434c04903a836fda3e6de5e0e6":"X","f31f5db9b738a496d8163bba31b24606":"X","f8080b77bdd7f38bde8040f886ca5def":"X","5218de7539badb5adc7bccc6dd11cc16":"X","bba362bf9157cecf977fe2a094c9d732":"X","3280795202dc15f45941a0fe94b9eea5":"X","8258aa8904b54dcbfa741e097b2b87a6":"X","d11f5ea4010e45eae93235da5d2df784":"X","5b324bc334c1e6c55980ec01772a1013":"X","271e4a8fa3a26f45594bd9df7f9f103a":"X","ddca43bd1179c3609f38b57b4de5c10a":"X","5994775156f837e14b9c9ca7d295f1b3":"X","be02d0acbf90d87eff617c51194900c8":"X","24fa68a49ea01cc28b0b12a15fc276ae":"X","815b7d7b7cc7ff0824cc6d5c03b40dd3":"X","044cc7636ef18e58bdfe986144c744b1":"X","cad304bcb2dee06a3eb44b047bbb464f":"X","3eeebd3f0d343ce14fa833867a8e301f":"X","467bacf870a15addd30481b89dcccda0":"X","13d57c7e69685df6ca2a39a8bbced847":"X","36a401ba10f73530828b1c8b642a18ee":"X","a790d569f85c56355b8151fa5dbd55e5":"X","4d0ac80ebc20d3890ea36ccf38260146":"X","d5a36f5cbe9ec296fa705696f0900ead":"X","ebdf2cec0613ce99dc5e6019586e839c":"X","769c7f25a844286f50e6bc27358f9b6f":"X","c9f3f44c31a1ed3b0877156cb4b44dd5":"X","ba892368b1e93671b306b20fd858ce2d":"X","74b6ab454d683d5113eae90cce386e41":"X","590db9f05eaa3d5033205ad4eaf8911d":"X","c431f082a600f0e92811b5d8d73d3797":"X","3934a3ea9ecd8f222a5a11aab1d8e75e":"X","08ed04f9692463ec12157bfa096fa9f3":"X","869dbeb01e5498d00acad79a33633856":"X","49d3bc4b26a579fd345a0cc195740521":"X","42349babf3939354039c7dacb6d10c09":"X","19c280bcabf9d39bd7d14ba513325967":"X","ffdfdd8a67c031b780b68da3fd34f45c":"X","31cb0c6a7acceab405bed432f3b0fbf1":"X","7aa399e67700eb4e2df98762300e74d4":"X","58056a73f3a5e0523b9b81b7536b010e":"X","2adc3883d95603c550a2251fd67c61f2":"X","abc61d1c4b48f2352ff280cdde86cb45":"X","cebea6d946d9551746b2d1a6fbd5234b":"X","5801901f70ed37fca81af695a5742840":"X","b6c4a6283b35fc5fe74d7407748e0663":"X","ed9a35974d41b2b15c9bbe028c4b9d73":"X","bce0d54d3559eb3f2b43a964329304b9":"X","fb195a79453e8e536142de8724a09692":"X","9c9b52165c0a1ce5e67c40d929e1b99e":"X","29a5dbbe8201d340ac73380a0e4063d1":"X","9b2c0de9fefae03e6a1b92e117e80410":"X","4e02785e4f945662abd95b48dbbcfa0a":"X","405b5db142cf6777f7e5e8bafc89b660":"X","9fef7b145c05ca1b6ddba82e4e19c357":"X","1e2992028523936dd3ee592d01c952dc":"X","4148dcbadf8f71f1a7d1610c33b0186e":"X","15083aedac08d04b1a47dcad555ed651":"X","3cb1b67ab508a73b5c79904d328cdb0b":"X","6e85b2a0393fcf051e135694acfb8baf":"X","91eef33b33fc5e4e33c3946b0db0fd63":"X","0b6399e8519f6d02f37fcd8ec4ef4e05":"X","a19ef0dd3353b49c5314c34c1b265343":"X","66559f0625ab8e439eae8fb2f2361741":"X","e3a5341965076b020a68888ba85c2c82":"X","c6f05fa7066510e55246437d6d27de50":"X","51b2e816182f977555c657f9483c32a4":"X","038e29926e582a6e4306825ce58fceb5":"X","66361988216b39a22e4a806b34e3e354":"X","9d94ec6010328fa88f59212776d00c76":"X","e559a33f4f870e46d3ad056b2f657288":"X","ddc888db677c826f748ba7cc1fd95c48":"X","08201ab2e9a0118d35b7b6f0374d3c1e":"X","5afbca4c9b4c1d8701719a2029e078e1":"X","b1aa56fe4880f1f2cbc1cf98b1902549":"X","2f35381ade20269ecd89b2189082c392":"X","20d4feab4bc4e9454c28245e63949d6a":"X","ba6d46fea0afd9ec958576cc17a08798":"X","d696f68d8e3b6ce0e3b11c4a1b598e2d":"X","226af227ee147b0aa49c36e975f5f8aa":"X","2ad024205387c8682f91c3f734cb5eb9":"X","cb660f4908bdb703e559fba672812dd4":"X","d020656a8430b38c4ebd22c9f66fe27d":"X","9766c4a6660c0decbf8b2d95b0a37e0e":"X","45324c45098cd60830820afb92d0909c":"X","a4e8a7f869dbcb6da914836139b3a6d7":"X","c941b25e44325d5a670882fca26af7aa":"X","c0b98f1a631cf4cafa60d53de67e17a9":"X","1fbd4fffff7195f6303c74097f9c86c5":"X","e1d4a1d38149180a8ea52120c0a274eb":"X","bca1fe1a23f4fd72dcbabcbc4f730c66":"X","0ac2ae42f0b17673953544938346eb02":"X","47c5adea65dd1f12619c56effb65ac49":"X","5e5a8ee0539b400e83a2d53181400348":"X","bb9abd7c41eb708c6c5af01243fd08c8":"X","f4b3cd6a427094b9856cadfd97e788f3":"X","6c74cb4c10b394078c0189819b1fbe05":"X","761b64d6c97265088caf908751dcdb78":"X","1048bac0a06ed4c180dbddab52109407":"X","a332f4880a825cd3a5fa48ca4d17b27c":"X","1b9b9db88ae561a886f044f59b665122":"X","fe09a1265b656e4a8e9ea2a7cd1eb358":"X","2291eb003765fa9fdb03ab087b23412b":"X","7d78ee42434a0b22aa8832274fc34b16":"X","2d07b8a87ec7597277a55a21b81e4186":"X","375a8cd2c791268ae00fbf31cd5adbd7":"X","907450fde19bf5f5a439b879815cca92":"X","d17680e44537ffbd47d3672b66c681f4":"X","cc2471cae129e07fd359a9eb45751aba":"X","24107ac2d6c4df8a757c563a65350700":"X","3d51851a6411438de2811d9e44476c01":"X","896098a064f36c8bd124b4d6c3390c6c":"X","dcaf39a21413e94c5904e9bbe3a64780":"X","45ee840e300fb5a982e789933c0d00c0":"X","fd453ba3b36dccf4f1ceec3f650f183b":"X","4591d2fa29cb0ba8459f1e8a5cb76cf9":"X","122144c1b5088569fd11b6b828bc3972":"X","13621d3e42c0b7969c8b83b557a2f7c2":"X"} };
 const hex = (buf) => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
 async function lookup(sid) {
@@ -160,7 +138,7 @@ async function lookup(sid) {
 
 /* ===== 賞の内容 ===== */
 const PRIZES = {
-  A: { name: "A賞", prize: "",   // 学籍番号ごとの景品は、結果を出すときに入れる
+  A: { name: "A賞", prize: "",   // 景品は学籍番号ごとにちがうので、結果を出すときに入れる
        note: "A賞の景品は、最初のアンケート「もしもA賞が当たったら何が欲しいですか？」でお答えいただいたものです。",
        noteNone: "アンケートで景品が選ばれていなかったため、景品はメールでお選びいただきます。" },
   B: { name: "B賞", prize: "モバイルバッテリー" },
@@ -169,77 +147,25 @@ const PRIZES = {
 };
 const MAIL = "当選された方には、学校のアカウントにメールが届きます。そのメールの案内にしたがって、返信してください。";
 
-/* ===== ルーレットの盤：円グラフのように、当選人数に比例した広さで分ける（はずれのマスはなし） ===== */
-const COUNT = Object.values(LOT.table).reduce((o, v) => (o[v[0]] = (o[v[0]] || 0) + 1, o), {});   // 賞ごとの人数（表から数える）
-const SEGS = [
-  { t: "A", n: COUNT.A || 0, label: "A賞", fill: "#ff5a5f", ink: "#fff" },
-  { t: "B", n: COUNT.B || 0, label: "B賞", fill: "#1a82c4", ink: "#fff" },
-  { t: "C", n: COUNT.C || 0, label: "C賞", fill: "#fdc93a", ink: "#222" },
-  { t: "D", n: COUNT.D || 0, label: "D賞", fill: "#29c767", ink: "#fff" },
-  { t: "X", n: COUNT.X || 0, label: "",    fill: "#9a9a9f", ink: "#fff" }     // 落選（盤には名前を書かない）
-];
-const TOTAL = SEGS.reduce((a, s) => a + s.n, 0);
-let acc = 0;
-SEGS.forEach(s => { s.a0 = acc / TOTAL * 360; acc += s.n; s.a1 = acc / TOTAL * 360; });   // 上から時計まわりの角度
-const CX = 200, CY = 205, R = 170;
-
 const $ = (id) => document.getElementById(id);
-const wheel = $("wheel");
-const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
-
-/* 盤を描く */
-wheel.innerHTML = SEGS.map(s => {
-  const [x0, y0] = pt(s.a0, R), [x1, y1] = pt(s.a1, R), mid = (s.a0 + s.a1) / 2, large = (s.a1 - s.a0) > 180 ? 1 : 0;
-  const flip = mid > 90 && mid < 270;                       // 下半分は、文字が逆さにならないように向きを変える
-  const narrow = (s.a1 - s.a0) < 30;                        // せまいマスは、文字を半径の向きに並べて重ならないようにする
-  const tf = narrow
-    ? `translate(${CX} ${CY}) rotate(${mid}) translate(0 -112) rotate(${mid < 180 ? -90 : 90})`
-    : flip ? `translate(${CX} ${CY}) rotate(${mid + 180}) translate(0 118)` : `translate(${CX} ${CY}) rotate(${mid}) translate(0 -118)`;
-  return `<path d="M${CX} ${CY} L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${s.fill}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>` +
-    `<text class="seg-label" fill="${s.ink}" text-anchor="middle" dominant-baseline="middle" transform="${tf}"${narrow ? ' style="font-size:17px"' : ""}>${s.label}</text>`;
-}).join("");
 
 /* 画面の切りかえ */
-const show = (id) => { ["s-input", "s-wheel", "s-result"].forEach(x => $(x).hidden = x !== id); window.scrollTo(0, 0); };
-let current = null, rot = 0, spinning = false;
+const show = (id) => { ["s-input", "s-result"].forEach(x => $(x).hidden = x !== id); window.scrollTo(0, 0); };
+let current = null;
 
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
   const v = $("sid").value.trim().normalize("NFKC");
   if (!/^[0-9]{8}$/.test(v)) { $("err").textContent = "学籍番号は、数字8桁で入力してください。"; return; }
-  const btn = e.submitter || $("form").querySelector("button");
+  const btn = $("form").querySelector("button");
   btn.disabled = true; btn.textContent = "確認しています…"; $("err").textContent = "";
   let hit;
   try { hit = await lookup(v); } catch (x) { hit = undefined; }
-  btn.disabled = false; btn.textContent = "ルーレットへ";
+  btn.disabled = false; btn.textContent = "結果を見る";
   if (hit === undefined) { $("err").textContent = "このブラウザでは確認できませんでした。別のブラウザで開いてください。"; return; }
   if (!hit) { $("err").textContent = "この学籍番号の参加の記録が見つかりませんでした。番号をもう一度確かめてください。"; return; }
   current = { sid: v, type: hit[0], aPrize: hit.startsWith("A|") ? hit.slice(2) : "" };
-  $("sid-view").textContent = v;
-  $("spin").disabled = false; $("spin").textContent = "ルーレットを回す";
-  $("spin-note").textContent = "ボタンを押すと、ルーレットが回ります。";
-  show("s-wheel");
-});
-
-/* ルーレットを回す：当たった賞のマスが、上の矢印に止まる */
-$("spin").addEventListener("click", () => {
-  if (spinning || !current) return;
-  spinning = true; $("spin").disabled = true; $("spin").textContent = "回っています…"; $("spin-note").textContent = "";
-  // 当選した賞の広さの中の、どこかに止まる。はずれの人は、賞と賞のさかい目（上のA賞のはしの線）に止まる
-  let center;
-  const seg = SEGS.find(x => x.t === current.type);
-  if (seg) { const span = seg.a1 - seg.a0; center = seg.a0 + span * (0.18 + 0.64 * Math.random()); }
-  else center = 360 + (Math.random() - 0.5) * 1.2;
-  const want = ((360 - center) % 360 + 360) % 360;
-  const extra = ((want - (rot % 360)) % 360 + 360) % 360;
-  rot += 360 * 6 + extra;
-  wheel.style.transform = `rotate(${rot}deg)`;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let done = false;
-  const finish = () => { if (done) return; done = true; wheel.removeEventListener("transitionend", onEnd); $("pointer").classList.add("kick"); setTimeout(() => { spinning = false; reveal(); }, reduce ? 200 : 700); };
-  const onEnd = (e) => { if (e.target === wheel && e.propertyName === "transform") finish(); };
-  wheel.addEventListener("transitionend", onEnd);
-  setTimeout(finish, (reduce ? 0.6 : 6) * 1000 + 400);                // 念のため
+  reveal();
 });
 
 function reveal(){
@@ -258,8 +184,8 @@ function reveal(){
     : `<div class="rank">残念ながら当選しませんでした</div>
        <p>ご参加ありがとうございました。</p>
        <div class="sid">${current.sid}</div>`;
-  $("pointer").classList.remove("kick");
   show("s-result");
+  void card.offsetWidth; card.classList.add("show");   // 結果を出すときの動き
 }
 
 $("again").addEventListener("click", () => { $("sid").value = ""; current = null; show("s-input"); $("sid").focus(); });
